@@ -40,7 +40,7 @@ export interface RecognizerDependencies {
 
 export type FrameConnection = Pick<
   RecognitionConnection,
-  "open" | "sendFrame" | "reset" | "close" | "acceptsFrames" | "currentStatus"
+  "open" | "sendFrame" | "reset" | "setVocabulary" | "close" | "acceptsFrames" | "currentStatus"
 >;
 
 export const browserDependencies: RecognizerDependencies = {
@@ -65,6 +65,7 @@ export class Recognizer {
   private readonly cleanups: (() => void)[] = [];
   private connection: FrameConnection | null = null;
   private leftHanded: boolean;
+  private vocabulary: readonly string[] | undefined;
 
   constructor(
     private readonly video: HTMLVideoElement,
@@ -73,6 +74,7 @@ export class Recognizer {
     private readonly dependencies: RecognizerDependencies = browserDependencies,
   ) {
     this.leftHanded = options.leftHanded ?? false;
+    this.vocabulary = options.vocabulary;
   }
 
   /** Asks for the camera, loads MediaPipe, connects, and streams until stop(). */
@@ -107,6 +109,13 @@ export class Recognizer {
     this.connection?.reset();
   }
 
+  /** Recognises only these signs from now on, in the same session; clears the sentence. */
+  setVocabulary(vocabulary: readonly string[]): void {
+    // Kept for a connection not open yet, which starts with it.
+    this.vocabulary = vocabulary;
+    this.connection?.setVocabulary(vocabulary);
+  }
+
   /**
    * Switches handedness without a new session. The sentence is cleared: signs read before
    * and after the switch were not signed with the same hand.
@@ -123,7 +132,8 @@ export class Recognizer {
   }
 
   private stream(camera: Camera, extractor: LandmarkExtractor): void {
-    const connection = this.dependencies.createConnection(this.options, this.connectionEvents());
+    const options = this.vocabulary === undefined ? this.options : { ...this.options, vocabulary: this.vocabulary };
+    const connection = this.dependencies.createConnection(options, this.connectionEvents());
     this.connection = connection;
     this.cleanups.push(() => connection.close());
     this.cleanups.push(camera.onFrameSizeChange((frame) => connection.reset(frame)));

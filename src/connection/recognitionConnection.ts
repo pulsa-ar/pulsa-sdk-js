@@ -71,11 +71,14 @@ export class RecognitionConnection {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private lastError: ErrorMessage | null = null;
   private sentenceShown = false;
+  private vocabulary: readonly string[] | undefined;
 
   constructor(
     private readonly options: ConnectionOptions,
     private readonly events: ConnectionEvents,
-  ) {}
+  ) {
+    this.vocabulary = options.vocabulary;
+  }
 
   get currentStatus(): ConnectionStatus {
     return this.status;
@@ -120,6 +123,19 @@ export class RecognitionConnection {
     this.socket.send(JSON.stringify(message));
   }
 
+  /**
+   * Narrows recognition to other signs without a new session, e.g. for a kiosk's next
+   * screen. The sentence is cleared; later sessions start with these signs too.
+   */
+  setVocabulary(vocabulary: readonly string[]): void {
+    this.vocabulary = vocabulary;
+    if (this.status !== "ready" || this.socket === null) {
+      return;
+    }
+    const message: ResetMessage = { type: "reset", vocabulary };
+    this.socket.send(JSON.stringify(message));
+  }
+
   close(): void {
     this.clearRetry();
     const socket = this.socket;
@@ -150,7 +166,7 @@ export class RecognitionConnection {
       auth: { api_key: this.options.apiKey },
       frame: this.frame,
     };
-    return this.options.vocabulary === undefined ? hello : { ...hello, vocabulary: this.options.vocabulary };
+    return this.vocabulary === undefined ? hello : { ...hello, vocabulary: this.vocabulary };
   }
 
   private receive(event: MessageEvent): void {

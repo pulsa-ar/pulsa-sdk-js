@@ -100,6 +100,13 @@ export class PulsaRecognizerElement extends HTMLElement implements RecognizerCal
       this.recognizer?.setLeftHanded(this.leftHanded);
       return;
     }
+    const vocabulary = parseVocabulary(next);
+    if (name === "vocabulary" && this.recognizer && vocabulary && parseVocabulary(previous)) {
+      // One narrowing to another, e.g. a kiosk's next screen: the session carries on.
+      // Back to every sign the key allows needs a new session.
+      this.recognizer.setVocabulary(vocabulary);
+      return;
+    }
     if (SESSION_ATTRIBUTES.has(name) && this.isConnected && this.started) {
       this.restart();
     } else {

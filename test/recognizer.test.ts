@@ -24,6 +24,13 @@ function startRecognizer(pipeline = new FakePipeline(), leftHanded = false) {
 }
 
 describe("Recognizer", () => {
+  it("connects with a vocabulary set while the camera was still opening", async () => {
+    const { recognizer, pipeline, started } = startRecognizer();
+    recognizer.setVocabulary(["SI", "NO"]);
+    await started;
+    expect(pipeline.connection.options.vocabulary).toEqual(["SI", "NO"]);
+  });
+
   it("asks for the camera, loads MediaPipe, then connects at the camera's frame size", async () => {
     const { pipeline, statuses, started } = startRecognizer();
     await started;

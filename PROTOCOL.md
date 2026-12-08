@@ -77,11 +77,14 @@ detection and hand landmark confidences of 0.5.
 ### `reset`
 
 ```json
-{ "type": "reset", "frame": { "width": 480, "height": 640 } }
+{ "type": "reset", "frame": { "width": 480, "height": 640 }, "vocabulary": ["SI", "NO"] }
 ```
 
 Clears the sentence. `frame` is optional; send it when the camera's frame size changes, for
-example when a phone rotates.
+example when a phone rotates. `vocabulary` is optional too: it replaces the session's signs,
+for example for each screen of a kiosk, and is checked like `hello`'s, so asking for a sign
+the key does not allow closes the session with `vocabulary_not_allowed`. Without it the
+session keeps its signs.
 
 ## Server to client
 

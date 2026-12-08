@@ -65,7 +65,7 @@ To clear the sentence, pass a `ref` and call `ref.current.reset()`.
 | Attribute | React prop | Default | |
 |---|---|---|---|
 | `api-key` | `apiKey` | | Required. A publishable key. |
-| `vocabulary` | `vocabulary` | everything the key allows | Comma-separated glosses (`YO,DOLOR`). Narrows recognition: signs outside it are ignored. |
+| `vocabulary` | `vocabulary` | everything the key allows | Comma-separated glosses (`YO,DOLOR`). Narrows recognition: signs outside it are ignored. Can change mid-session, e.g. for each screen of a kiosk; the sentence is cleared. Removing it starts a new session. |
 | `left-handed` | `leftHanded` | off | For a left-handed signer. The model only knows right-handed signing, so each frame is mirrored before landmarks are extracted. Can change mid-session; the sentence is cleared. |
 | `show-glosses` | `showGlosses` | off | Shows the sentence over the camera feed; pending signs are lighter. |
 | `locale` | `locale` | the page's `lang`, else `es` | `es` or `en`, for the component's own messages. |

@@ -47,6 +47,7 @@ export class FakeExtractor implements LandmarkExtractor {
 export class FakeConnection implements FrameConnection {
   openedWith: FrameSize | null = null;
   resets: (FrameSize | undefined)[] = [];
+  vocabularies: (readonly string[])[] = [];
   sentAt: number[] = [];
   closed = false;
   acceptsFrames = false;
@@ -66,6 +67,10 @@ export class FakeConnection implements FrameConnection {
 
   reset(frame?: FrameSize): void {
     this.resets.push(frame);
+  }
+
+  setVocabulary(vocabulary: readonly string[]): void {
+    this.vocabularies.push(vocabulary);
   }
 
   close(): void {

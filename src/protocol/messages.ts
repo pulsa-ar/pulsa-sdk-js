@@ -21,6 +21,7 @@ export interface HelloMessage {
 export interface ResetMessage {
   readonly type: "reset";
   readonly frame?: FrameSize;
+  readonly vocabulary?: readonly string[];
 }
 
 export interface SignMessage {

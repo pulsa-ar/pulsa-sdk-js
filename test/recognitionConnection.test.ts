@@ -115,6 +115,20 @@ describe("streaming", () => {
   });
 });
 
+describe("changing the vocabulary", () => {
+  it("resets to the new signs, and the next session starts with them", () => {
+    const { connection, sockets, latest } = connect();
+    latest().serverAccepts();
+    connection.setVocabulary(["SI", "NO"]);
+    expect(latest().sentMessages.at(-1)).toEqual({ type: "reset", vocabulary: ["SI", "NO"] });
+
+    latest().serverCloses(CloseCode.SESSION_EXPIRED);
+    expect(sockets).toHaveLength(2);
+    latest().serverAccepts();
+    expect(latest().sentMessages[0]).toMatchObject({ vocabulary: ["SI", "NO"] });
+  });
+});
+
 describe("when a session ends", () => {
   it("starts the next one at once after expiry, at the latest frame size, and clears the sentence", () => {
     const { connection, events, sockets, latest } = connect();

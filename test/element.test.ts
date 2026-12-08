@@ -176,6 +176,25 @@ describe("<pulsa-recognizer>", () => {
     expect(pipeline.connections).toHaveLength(1);
   });
 
+  it("switches from one vocabulary to another without a new session", async () => {
+    const { element, pipeline } = await mount({ "api-key": "pulsa_pk_test_key", vocabulary: "SI,NO" });
+    element.setAttribute("vocabulary", "TRABAJO, ESTUDIO");
+    await settle();
+
+    expect(pipeline.connection.options.vocabulary).toEqual(["SI", "NO"]);
+    expect(pipeline.connection.vocabularies).toEqual([["TRABAJO", "ESTUDIO"]]);
+    expect(pipeline.connections).toHaveLength(1);
+  });
+
+  it("starts a new session to go back to every sign the key allows", async () => {
+    const { element, pipeline } = await mount({ "api-key": "pulsa_pk_test_key", vocabulary: "SI,NO" });
+    element.removeAttribute("vocabulary");
+    await settle();
+
+    expect(pipeline.connections).toHaveLength(2);
+    expect(pipeline.connection.options.vocabulary).toBeUndefined();
+  });
+
   it("resets the sentence on request", async () => {
     const { element, pipeline } = await mount({ "api-key": "pulsa_pk_test_key" });
     element.reset();
